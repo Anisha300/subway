@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Surfer Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f0f0; }
+        canvas { border: 1px solid black; display: block; margin: 0 auto; }
+        #score { text-align: center; font-size: 24px; }
+    </style>
+</head>
+<body>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas" width="480" height="320"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let player = { x: 20, y: 150, width: 20, height: 20, color: 'blue', speed: 2 };
+        let obstacles = [];  
+        let score = 0;
+
+        function createObstacle() {
+            let size = Math.random() * 20 + 20;
+            obstacles.push({ x: canvas.width, y: canvas.height - size, width: size, height: size, color: 'red' });
+        }
+
+        function updateObstacles() {
+            for (let i = 0; i < obstacles.length; i++) {
+                obstacles[i].x -= player.speed;
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    score++; 
+                    document.getElementById('score').innerText = 'Score: ' + score;
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            obstacles.forEach(obstacle => {
+                ctx.fillStyle = obstacle.color;
+                ctx.fillRect(obstacle.x, canvas.height - obstacle.height, obstacle.width, obstacle.height);
+            });
+        }
+
+        function collisionDetection() {
+            for (let obstacle of obstacles) {
+                if (
+                    player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < canvas.height - obstacle.y &&
+                    player.y + player.height > canvas.height - obstacle.y - obstacle.height
+                ) {
+                    alert('Game Over! Your score: ' + score);
+                    document.location.reload();
+                }
+            }
+        }
+
+        function gameLoop() {
+            if (Math.random() < 0.02) createObstacle();
+            updateObstacles();
+            draw();
+            collisionDetection();
+            requestAnimationFrame(gameLoop);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') player.y -= 20;
+            if (e.key === 'ArrowDown') player.y += 20;
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>
